@@ -163,9 +163,8 @@ input.addEventListener("change", async function() {
 
     try {
         const results = await identifyInsect(
-            document.getElementById("preview")
-        );
-
+    URL.createObjectURL(file)
+);
         message.textContent = "識別候補：" +
             results.slice(0, 3).map(item =>
                 item.label + "（" +
