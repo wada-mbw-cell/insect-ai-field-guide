@@ -174,7 +174,7 @@ input.addEventListener("change", async function() {
 
     } catch (error) {
         console.error(error);
-        message.textContent = "AIの読み込みに失敗しました。";
+       message.textContent = "エラー：" + error.message;
     }
 });
 </script>
