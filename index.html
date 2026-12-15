@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>昆虫の森｜AI昆虫図鑑</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Yu Gothic", sans-serif;
+    background: #f5f0df;
+    color: #40543b;
+}
+
+header {
+    text-align: center;
+    padding: 35px 15px 20px;
+}
+
+header h1 {
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+header p {
+    color: #75836b;
+}
+
+.container {
+    max-width: 550px;
+    margin: 20px auto;
+    padding: 25px;
+    text-align: center;
+}
+
+.card {
+    background: #fffdf5;
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: 0 5px 18px #00000012;
+}
+
+h2 {
+    font-size: 21px;
+}
+
+.description {
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.upload {
+    display: block;
+    margin: 25px auto;
+    padding: 15px;
+    background: #617b55;
+    color: white;
+    border-radius: 30px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.upload input {
+    display: none;
+}
+
+#preview {
+    display: none;
+    width: 100%;
+    max-height: 300px;
+    object-fit: contain;
+    border-radius: 15px;
+    margin-top: 15px;
+}
+
+#message {
+    margin-top: 20px;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    padding: 30px;
+    font-size: 12px;
+    color: #829078;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🌿 昆虫の森 🌿</h1>
+    <p>小さな生きものたちの世界をのぞいてみよう</p>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2>🐞 昆虫を調べてみよう</h2>
+
+        <p class="description">
+            昆虫の写真を撮影するか、画像を選んでください。<br>
+            AIが昆虫の種類を識別する図鑑を目指します。
+        </p>
+
+        <label class="upload">
+            📷 写真を撮る・画像を選ぶ
+            <input
+                type="file"
+                id="imageInput"
+                accept="image/*"
+                capture="environment"
+            >
+        </label>
+
+        <img id="preview" alt="選択した昆虫の写真">
+
+        <p id="message">ここに選んだ写真が表示されます。</p>
+    </div>
+</div>
+
+<footer>
+    Insect AI Field Guide
+</footer>
+
+<script>
+const input = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+const message = document.getElementById("message");
+
+input.addEventListener("change", function() {
+    const file = this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        message.textContent = "画像ファイルを選んでください。";
+        return;
+    }
+
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+
+    message.textContent = "写真を読み込みました！AI識別機能はこれから追加します。";
+});
+</script>
+
+</body>
+</html>
