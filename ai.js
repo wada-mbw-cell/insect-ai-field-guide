@@ -4,26 +4,20 @@ import { pipeline } from
 let classifier = null;
 
 const insects = [
-    "カブトムシ",
-    "クワガタムシ",
-    "モンシロチョウ",
-    "アゲハチョウ",
-    "トンボ",
-    "バッタ",
-    "カマキリ",
-    "セミ",
-    "テントウムシ",
-    "カミキリムシ",
-    "ハチ",
-    "アリ",
-    "カメムシ",
-    "コオロギ",
-    "ガ",
-    "クモ",
-    "その他の昆虫"
+    "a rhinoceros beetle",
+    "a stag beetle",
+    "a butterfly",
+    "a dragonfly",
+    "a grasshopper",
+    "a praying mantis",
+    "a cicada",
+    "a ladybug",
+    "an ant",
+    "a bee",
+    "a spider"
 ];
 
-export async function identifyInsect(image) {
+export async function identifyInsect(imageUrl) {
     if (!classifier) {
         classifier = await pipeline(
             "zero-shot-image-classification",
@@ -31,7 +25,7 @@ export async function identifyInsect(image) {
         );
     }
 
-    const results = await classifier(image, insects);
+    const results = await classifier(imageUrl, insects);
 
     return results.slice(0, 5);
 }
