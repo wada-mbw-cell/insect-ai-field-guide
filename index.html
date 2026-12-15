@@ -149,6 +149,34 @@ input.addEventListener("change", function() {
     message.textContent = "写真を読み込みました！AI識別機能はこれから追加します。";
 });
 </script>
+<script type="module">
+import { identifyInsect } from "./ai.js";
 
+const input = document.getElementById("imageInput");
+const message = document.getElementById("message");
+
+input.addEventListener("change", async function() {
+    const file = this.files[0];
+    if (!file) return;
+
+    message.textContent = "🔍 AIが昆虫を調べています。少し待ってね！";
+
+    try {
+        const results = await identifyInsect(
+            document.getElementById("preview")
+        );
+
+        message.textContent = "識別候補：" +
+            results.slice(0, 3).map(item =>
+                item.label + "（" +
+                (item.score * 100).toFixed(1) + "%）"
+            ).join("、");
+
+    } catch (error) {
+        console.error(error);
+        message.textContent = "AIの読み込みに失敗しました。";
+    }
+});
+</script>
 </body>
 </html>
