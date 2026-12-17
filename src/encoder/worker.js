@@ -247,14 +247,12 @@ self.onmessage = (event) => {
           ? await encodeText(model, request.labels)
           : await encodeImage(model, request.image);
 
-      post(
-        {
-          type: "vectors",
-          id: request.id,
-          vectors
-        },
-        vectors.map((vector) => vector.buffer)
-      );
+     post({
+  type: "vectors",
+  id: request.id,
+  vectors
+});
+      
     })
     .catch((error) => {
       post({
