@@ -3,91 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>昆虫の森｜AI昆虫図鑑</title>
+<title>森の昆虫図鑑</title>
 
 <style>
-* {
-    box-sizing: border-box;
-}
-
 body {
     margin: 0;
-    font-family: "Yu Gothic", sans-serif;
+    font-family: serif;
     background: #f5f0df;
-    color: #40543b;
+    color: #40583f;
+    text-align: center;
 }
 
 header {
-    text-align: center;
-    padding: 35px 15px 20px;
+    padding: 35px 15px;
+    background: #617b55;
+    color: white;
 }
 
-header h1 {
+h1 {
     font-size: 30px;
-    margin-bottom: 8px;
 }
 
-header p {
-    color: #75836b;
-}
-
-.container {
-    max-width: 550px;
-    margin: 20px auto;
-    padding: 25px;
-    text-align: center;
-}
-
-.card {
-    background: #fffdf5;
-    border-radius: 25px;
-    padding: 25px;
-    box-shadow: 0 5px 18px #00000012;
-}
-
-h2 {
-    font-size: 21px;
+main {
+    padding: 35px 20px;
 }
 
 .description {
-    font-size: 14px;
-    line-height: 1.8;
+    line-height: 2;
 }
 
-.upload {
+button {
     display: block;
-    margin: 25px auto;
+    width: 85%;
+    max-width: 300px;
+    margin: 20px auto;
     padding: 15px;
     background: #617b55;
     color: white;
+    border: none;
     border-radius: 30px;
+    font-size: 16px;
     cursor: pointer;
-    font-weight: bold;
 }
 
-.upload input {
-    display: none;
+button:hover {
+    background: #40583f;
 }
 
 #preview {
     display: none;
-    width: 100%;
-    max-height: 300px;
-    object-fit: contain;
+    width: 90%;
+    max-width: 400px;
+    margin: 20px auto;
     border-radius: 15px;
-    margin-top: 15px;
-}
-
-#message {
-    margin-top: 20px;
-    font-size: 14px;
 }
 
 footer {
-    text-align: center;
-    padding: 30px;
-    font-size: 12px;
-    color: #829078;
+    margin-top: 50px;
+    padding: 20px;
 }
 </style>
 </head>
@@ -95,87 +68,69 @@ footer {
 <body>
 
 <header>
-    <h1>🌿 昆虫の森 🌿</h1>
-    <p>小さな生きものたちの世界をのぞいてみよう</p>
+    <h1>森の昆虫図鑑</h1>
+    <p>小さな森の生きものを探しに行こう</p>
 </header>
 
-<div class="container">
-    <div class="card">
-        <h2>🐞 昆虫を調べてみよう</h2>
+<main>
 
-        <p class="description">
-            昆虫の写真を撮影するか、画像を選んでください。<br>
-            AIが昆虫の種類を識別する図鑑を目指します。
-        </p>
+    <h2>ようこそ、昆虫の世界へ</h2>
 
-        <label class="upload">
-            📷 写真を撮る・画像を選ぶ
-            <input
-                type="file"
-                id="imageInput"
-                accept="image/*"
-                capture="environment"
-            >
-        </label>
+    <p class="description">
+        森や草原には、たくさんの昆虫たちが暮らしています。<br>
+        写真を撮って、まだ知らない生きものを見つけましょう。
+    </p>
 
-        <img id="preview" alt="選択した昆虫の写真">
+    <button onclick="document.getElementById('camera').click()">
+        📷 昆虫を撮影する
+    </button>
 
-        <p id="message">ここに選んだ写真が表示されます。</p>
-    </div>
-</div>
+    <button onclick="document.getElementById('gallery').click()">
+        🖼 写真から選ぶ
+    </button>
+
+    <input
+        type="file"
+        id="camera"
+        accept="image/*"
+        capture="environment"
+        hidden
+        onchange="showImage(event)"
+    >
+
+    <input
+        type="file"
+        id="gallery"
+        accept="image/*"
+        hidden
+        onchange="showImage(event)"
+    >
+
+    <img id="preview" alt="撮影した昆虫">
+
+    <p id="message"></p>
+
+</main>
 
 <footer>
-    Insect AI Field Guide
+    森の昆虫図鑑
 </footer>
 
 <script>
-const input = document.getElementById("imageInput");
-const preview = document.getElementById("preview");
-const message = document.getElementById("message");
-
-input.addEventListener("change", function() {
-    const file = this.files[0];
+function showImage(event) {
+    const file = event.target.files[0];
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-        message.textContent = "画像ファイルを選んでください。";
-        return;
-    }
+    const preview = document.getElementById("preview");
+    const message = document.getElementById("message");
 
     preview.src = URL.createObjectURL(file);
     preview.style.display = "block";
 
-    message.textContent = "写真を読み込みました！AI識別機能はこれから追加します。";
-});
+    message.textContent = "写真を読み込みました！AI解析機能は次のステップで追加します。";
+}
 </script>
-<script type="module">
-import { identifyInsect } from "./ai.js";
 
-const input = document.getElementById("imageInput");
-const message = document.getElementById("message");
-
-input.addEventListener("change", async function() {
-    const file = this.files[0];
-    if (!file) return;
-
-    message.textContent = "🔍 AIが昆虫を調べています。少し待ってね！";
-
-    try {
-        const results = await identifyInsect(
-    URL.createObjectURL(file)
-);
-        message.textContent = "識別候補：" +
-            results.slice(0, 3).map(item =>
-                item.label + "（" +
-                (item.score * 100).toFixed(1) + "%）"
-            ).join("、");
-
-    } catch (error) {
-        console.error(error);
-       message.textContent = "エラー：" + error.message;
-    }
-});
-</script>
 </body>
 </html>
