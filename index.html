@@ -15,28 +15,22 @@ body {
 }
 
 header {
-    padding: 35px 15px;
+    padding: 30px 15px;
     background: #617b55;
     color: white;
 }
 
-h1 {
-    font-size: 30px;
-}
+h1 { font-size: 30px; }
 
-main {
-    padding: 35px 20px;
-}
+main { padding: 30px 20px; }
 
-.description {
-    line-height: 2;
-}
+.description { line-height: 2; }
 
 button {
     display: block;
     width: 85%;
     max-width: 300px;
-    margin: 20px auto;
+    margin: 18px auto;
     padding: 15px;
     background: #617b55;
     color: white;
@@ -46,8 +40,8 @@ button {
     cursor: pointer;
 }
 
-button:hover {
-    background: #40583f;
+button:disabled {
+    opacity: 0.5;
 }
 
 #preview {
@@ -56,6 +50,15 @@ button:hover {
     max-width: 400px;
     margin: 20px auto;
     border-radius: 15px;
+}
+
+#result {
+    background: #fffaf0;
+    padding: 20px;
+    border-radius: 15px;
+    margin: 20px auto;
+    max-width: 400px;
+    line-height: 2;
 }
 
 footer {
@@ -74,62 +77,164 @@ footer {
 
 <main>
 
-    <h2>ようこそ、昆虫の世界へ</h2>
+<h2>ようこそ、昆虫の世界へ</h2>
 
-    <p class="description">
-        森や草原には、たくさんの昆虫たちが暮らしています。<br>
-        写真を撮って、まだ知らない生きものを見つけましょう。
-    </p>
+<p class="description">
+森や草原には、たくさんの昆虫たちが暮らしています。<br>
+写真を撮って、まだ知らない生きものを見つけましょう。
+</p>
 
-    <button onclick="document.getElementById('camera').click()">
-        📷 昆虫を撮影する
-    </button>
+<button onclick="document.getElementById('camera').click()">
+📷 昆虫を撮影する
+</button>
 
-    <button onclick="document.getElementById('gallery').click()">
-        🖼 写真から選ぶ
-    </button>
+<button onclick="document.getElementById('gallery').click()">
+🖼 写真から選ぶ
+</button>
 
-    <input
-        type="file"
-        id="camera"
-        accept="image/*"
-        capture="environment"
-        hidden
-        onchange="showImage(event)"
-    >
+<input type="file" id="camera" accept="image/*"
+capture="environment" hidden onchange="showImage(event)">
 
-    <input
-        type="file"
-        id="gallery"
-        accept="image/*"
-        hidden
-        onchange="showImage(event)"
-    >
+<input type="file" id="gallery" accept="image/*"
+hidden onchange="showImage(event)">
 
-    <img id="preview" alt="撮影した昆虫">
+<img id="preview" alt="撮影した昆虫">
 
-    <p id="message"></p>
+<button id="analyzeButton" onclick="analyzeImage()" disabled>
+🔍 AIで昆虫を調べる
+</button>
+
+<div id="result">
+AIの解析結果がここに表示されます。
+</div>
 
 </main>
 
 <footer>
-    森の昆虫図鑑
+森の昆虫図鑑
 </footer>
 
-<script>
-function showImage(event) {
+<script type="module">
+
+import { pipeline } from
+"https://cdn.jsdelivr.net/npm/@huggingface/transformers";
+
+let classifier = null;
+let selectedImage = null;
+
+const insects = [
+"カブトムシ",
+"クワガタムシ",
+"モンシロチョウ",
+"アゲハチョウ",
+"トンボ",
+"バッタ",
+"カマキリ",
+"セミ",
+"テントウムシ",
+"ハチ"
+];
+
+async function loadAI() {
+
+    const result = document.getElementById("result");
+
+    try {
+        result.textContent = "AIを準備しています...";
+
+        classifier = await pipeline(
+            "zero-shot-image-classification",
+            "Xenova/clip-vit-base-patch32"
+        );
+
+        result.textContent =
+        "AIの準備ができました！昆虫の写真を選んでください。";
+
+    } catch (error) {
+        console.error(error);
+        result.textContent =
+        "AIの読み込みに失敗しました。通信環境を確認してください。";
+    }
+}
+
+window.showImage = function(event) {
+
     const file = event.target.files[0];
 
     if (!file) return;
 
-    const preview = document.getElementById("preview");
-    const message = document.getElementById("message");
+    selectedImage = URL.createObjectURL(file);
 
-    preview.src = URL.createObjectURL(file);
+    const preview = document.getElementById("preview");
+
+    preview.src = selectedImage;
     preview.style.display = "block";
 
-    message.textContent = "写真を読み込みました！AI解析機能は次のステップで追加します。";
-}
+    document.getElementById("analyzeButton").disabled = false;
+
+    document.getElementById("result").textContent =
+    "写真を読み込みました。AIで解析できます！";
+};
+
+window.analyzeImage = async function() {
+
+    const result = document.getElementById("result");
+    const button = document.getElementById("analyzeButton");
+
+    if (!selectedImage) return;
+
+    button.disabled = true;
+    result.textContent = "昆虫を解析しています...";
+
+    try {
+
+        if (!classifier) {
+            throw new Error("AIモデルが読み込まれていません。");
+        }
+
+        const predictions = await classifier(
+            selectedImage,
+            insects
+        );
+
+        result.innerHTML = "<h3>🔍 AIの認識結果</h3>";
+
+        predictions.slice(0, 3).forEach((item, index) => {
+
+            const percentage =
+            (item.score * 100).toFixed(1);
+
+            const p = document.createElement("p");
+
+            p.textContent =
+            `${index + 1}位：${item.label}（${percentage}%）`;
+
+            result.appendChild(p);
+        });
+
+        const note = document.createElement("p");
+
+        note.textContent =
+        "※AIの数値は候補間の相対的なスコアで、正解率ではありません。";
+
+        result.appendChild(note);
+
+    } catch (error) {
+
+        console.error(error);
+
+        result.textContent =
+        "解析に失敗しました。ページを再読み込みして試してください。";
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+};
+
+loadAI();
+
 </script>
 
 </body>
