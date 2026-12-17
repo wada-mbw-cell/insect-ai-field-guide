@@ -3,11 +3,25 @@ const MODEL_CACHE = "insect-bioclip-models-v1";
 const MODEL_URL =
   "https://huggingface.co/jsteinshouer/trail-bingo-bioclip-onnx/resolve/main/";
 
+const MODEL_BASE = new URL(
+  "models/",
+  new URL(import.meta.env.BASE_URL, location.origin)
+).href;
+
+const filesOf = (manifest) => [
+  "tokenizer.json",
+  "tokenizer_config.json",
+  manifest.files.fp16.image,
+  manifest.files.fp16.text
+];
+
 export async function browserModelStore() {
   const cache = await caches.open(MODEL_CACHE);
 
+  const keyOf = (name) => new URL(name, MODEL_BASE).href;
+
   async function read(name) {
-    const response = await cache.match(name);
+    const response = await cache.match(keyOf(name));
 
     if (!response) {
       throw new Error(`モデルファイルがありません: ${name}`);
@@ -16,54 +30,50 @@ export async function browserModelStore() {
     return new Uint8Array(await response.arrayBuffer());
   }
 
+  async function getManifest() {
+    const response = await cache.match(keyOf("manifest.json"));
+
+    if (!response) return null;
+
+    return response.json();
+  }
+
   async function isStored() {
-    const manifestResponse = await cache.match("manifest.json");
+    const manifest = await getManifest();
 
-    if (!manifestResponse) return false;
+    if (!manifest) return false;
 
-    const manifest = await manifestResponse.json();
+    const results = await Promise.all(
+      filesOf(manifest).map((name) => cache.match(keyOf(name)))
+    );
 
-    const files = [
-      "tokenizer.json",
-      "tokenizer_config.json",
-      manifest.files.fp16.image,
-      manifest.files.fp16.text
-    ];
-
-    for (const file of files) {
-      if (!(await cache.match(file))) return false;
-    }
-
-    return true;
+    return results.every(Boolean);
   }
 
   async function download(onProgress = () => {}) {
-    const manifestResponse = await fetch(
-      MODEL_URL + "manifest.json"
-    );
+    let manifest = await getManifest();
 
-    if (!manifestResponse.ok) {
-      throw new Error("モデル情報を取得できませんでした");
+    if (!manifest) {
+      const response = await fetch(MODEL_URL + "manifest.json");
+
+      if (!response.ok) {
+        throw new Error("モデル情報を取得できませんでした");
+      }
+
+      manifest = await response.json();
+
+      await cache.put(
+        keyOf("manifest.json"),
+        new Response(JSON.stringify(manifest))
+      );
     }
 
-    const manifest = await manifestResponse.json();
-
-    await cache.put(
-      "manifest.json",
-      new Response(JSON.stringify(manifest))
-    );
-
-    const files = [
-      "tokenizer.json",
-      "tokenizer_config.json",
-      manifest.files.fp16.image,
-      manifest.files.fp16.text
-    ];
+    const files = filesOf(manifest);
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
 
-      if (await cache.match(file)) continue;
+      if (await cache.match(keyOf(file))) continue;
 
       onProgress({
         current: i + 1,
@@ -71,14 +81,18 @@ export async function browserModelStore() {
         file
       });
 
-      const response = await fetch(MODEL_URL + file);
+      const response = await fetch(MODEL_URL + file, {
+        cache: "no-store"
+      });
 
       if (!response.ok) {
         throw new Error(`ダウンロード失敗: ${file}`);
       }
 
-      await cache.put(file, response);
+      await cache.put(keyOf(file), response);
     }
+
+    await navigator.storage?.persist?.();
 
     return true;
   }
