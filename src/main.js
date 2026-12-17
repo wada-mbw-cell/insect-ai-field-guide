@@ -5,23 +5,22 @@ const result = document.getElementById("result");
 const analyzeButton = document.getElementById("analyzeButton");
 
 const insects = [
-  "カブトムシ",
-  "クワガタムシ",
-  "モンシロチョウ",
-  "アゲハチョウ",
-  "トンボ",
-  "バッタ",
-  "カマキリ",
-  "セミ",
-  "テントウムシ",
-  "ハチ",
-  "アリ",
-  "カメムシ",
-  "コオロギ",
-  "カミキリムシ",
-  "チョウ",
-  "ガ",
-  "クモ"
+  { name: "カブトムシ", prompt: "a rhinoceros beetle" },
+  { name: "クワガタムシ", prompt: "a stag beetle" },
+  { name: "モンシロチョウ", prompt: "a cabbage white butterfly" },
+  { name: "アゲハチョウ", prompt: "a swallowtail butterfly" },
+  { name: "トンボ", prompt: "a dragonfly" },
+  { name: "バッタ", prompt: "a grasshopper" },
+  { name: "カマキリ", prompt: "a praying mantis" },
+  { name: "セミ", prompt: "a cicada" },
+  { name: "テントウムシ", prompt: "a ladybug" },
+  { name: "ハチ", prompt: "a bee" },
+  { name: "アリ", prompt: "an ant" },
+  { name: "カメムシ", prompt: "a stink bug" },
+  { name: "コオロギ", prompt: "a cricket" },
+  { name: "カミキリムシ", prompt: "a longhorn beetle" },
+  { name: "ガ", prompt: "a moth" },
+  { name: "クモ", prompt: "a spider" }
 ];
 
 let encoder = null;
