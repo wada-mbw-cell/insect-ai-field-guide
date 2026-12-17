@@ -6,6 +6,10 @@ import { centerCrop, toPixelValues } from "./preprocess.js";
 import { loadTokenizer, tokenize } from "./tokenize.js";
 import { browserModelStore } from "../model/index.js";
 
+const post = (message, transfer = []) => {
+  self.postMessage(message, { transfer });
+};
+
 ort.env.wasm.wasmPaths = {
   wasm: wasmUrl,
   mjs: mjsUrl
