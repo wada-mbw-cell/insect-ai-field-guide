@@ -6,16 +6,16 @@ import { centerCrop, toPixelValues } from "./preprocess.js";
 import { loadTokenizer, tokenize } from "./tokenize.js";
 import { browserModelStore } from "../model/index.js";
 
-const post = (message, transfer = []) => {
-  self.postMessage(message, { transfer });
-};
-
 ort.env.wasm.wasmPaths = {
   wasm: wasmUrl,
   mjs: mjsUrl
 };
 
 const TEXT_BATCH = 32;
+
+const post = (message, transfer = []) => {
+  self.postMessage(message, { transfer });
+};
 
 const store = await browserModelStore();
 
@@ -24,8 +24,8 @@ const readJson = async (name) => {
   return JSON.parse(new TextDecoder().decode(bytes));
 };
 
-let chosen = { backend: "wasm" };
-let loadedHalf = null;
+const OPTIMIZATION =
+  (navigator.deviceMemory ?? 4) <= 4 ? "disabled" : "all";
 
 async function pickBackend() {
   if (!("gpu" in navigator)) {
@@ -47,14 +47,18 @@ async function pickBackend() {
   return { backend: "webgpu" };
 }
 
+let chosen = { backend: "wasm" };
+let loadedHalf = null;
+
 async function sessionFor(model, half) {
   if (loadedHalf?.half === half) {
     return loadedHalf.session;
   }
 
   if (loadedHalf) {
-    await loadedHalf.session.release();
+    const session = loadedHalf.session;
     loadedHalf = null;
+    await session.release();
   }
 
   const file = model.manifest.files.fp16[half];
@@ -63,7 +67,7 @@ async function sessionFor(model, half) {
   const create = (backend) =>
     ort.InferenceSession.create(bytes, {
       executionProviders: [backend],
-      graphOptimizationLevel: "disabled"
+      graphOptimizationLevel: OPTIMIZATION
     });
 
   let session;
@@ -71,11 +75,13 @@ async function sessionFor(model, half) {
   try {
     session = await create(chosen.backend);
   } catch (error) {
-    if (chosen.backend !== "webgpu") throw error;
+    if (chosen.backend !== "webgpu") {
+      throw error;
+    }
 
     chosen = {
       backend: "wasm",
-      fallbackReason: String(error)
+      fallbackReason: `WebGPUでの実行に失敗: ${String(error)}`
     };
 
     session = await create("wasm");
@@ -135,7 +141,6 @@ function unitVectors(data, dim) {
 
 async function encodeText(model, labels) {
   const { manifest, tokenizer } = model;
-
   const session = await sessionFor(model, "text");
   const vectors = [];
 
@@ -177,6 +182,7 @@ async function encodeImage(model, image) {
   const crop = centerCrop(bitmap.width, bitmap.height);
 
   const canvas = new OffscreenCanvas(size, size);
+
   const context = canvas.getContext("2d", {
     willReadFrequently: true
   });
@@ -228,7 +234,7 @@ const modelPromise = load();
 modelPromise.catch((error) => {
   post({
     type: "load-failed",
-    message: String(error)
+    message: error instanceof Error ? error.message : String(error)
   });
 });
 
@@ -247,18 +253,20 @@ self.onmessage = (event) => {
           ? await encodeText(model, request.labels)
           : await encodeImage(model, request.image);
 
-     post({
-  type: "vectors",
-  id: request.id,
-  vectors
-});
-      
+      post(
+        {
+          type: "vectors",
+          id: request.id,
+          vectors
+        },
+        vectors.map((vector) => vector.buffer)
+      );
     })
     .catch((error) => {
       post({
         type: "error",
         id: request.id,
-        message: String(error)
+        message: error instanceof Error ? error.message : String(error)
       });
     });
 };
