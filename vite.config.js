@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
 
 export default defineConfig({
-  base: "/insect-book/"
+  base: "/insect-ai-field-guide/"
 });
